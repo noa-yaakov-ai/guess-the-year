@@ -2,7 +2,7 @@
 
 **Guess the year, watch the answer land, then send a friend the same round.** An English/Hebrew browser game you can turn into your own quiz without editing the game engine. No account, timer, analytics, build step or external runtime packages.
 
-**[Play / לשחק](#play)** · **[Make your own / ליצור חידון](#make-your-own)**
+**[Play / לשחק](https://noa-yaakov-ai.github.io/guess-the-year/)** · **[Make your own / ליצור חידון](#make-your-own)**
 
 ![A short gameplay clip: enter a guess, watch the timeline, and switch from English to Hebrew.](assets/gameplay.gif)
 
