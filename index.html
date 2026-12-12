@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pick a look, guess the year, and watch the marker run home along the timeline.">
+  <title>Guess the year</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/game.css">
+  <style>body.year-site { --pixel-bg: url("./src/pixel-bg.svg"); }</style>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body class="year-site" data-theme="cartoon">
+  <main class="year-shell">
+    <p class="year-brand"><span class="year-mark" aria-hidden="true"></span><span id="year-brand-text">Time-travel quiz</span></p>
+    <h1 id="year-title">Guess the year</h1>
+    <p class="year-intro" id="year-intro">How close can you get? After each guess, a little marker runs along the timeline and stops at the answer.</p>
+    <div id="game"></div>
+    <noscript>Turn on JavaScript to play. <span lang="he" dir="rtl">כדי לשחק יש להפעיל JavaScript.</span></noscript>
+  </main>
+</body>
+</html>

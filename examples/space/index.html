@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>נחשו את השנה</title>
+  <link rel="stylesheet" href="../../src/game.css">
+  <style>body.year-site { --pixel-bg: url("../../src/pixel-bg.svg"); }</style>
+</head>
+<body class="year-site" data-theme="robot" data-mode="night">
+  <main class="year-shell"><h1 id="year-title">נחשו את השנה</h1><div id="game"></div></main>
+  <script type="module">
+    import { mountGame } from '../../src/game.js';
+    import { settings } from '../../src/config.js';
+    import { locales } from '../../src/locales.js';
+    import { questions } from './questions.js';
+    mountGame(document.querySelector('#game'), {
+      questions, config: { ...settings, language: 'he', theme: 'robot', mode: 'night', region: 'mixed' },
+      onLanguage(lang) {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = locales[lang].dir;
+        document.title = document.querySelector('#year-title').textContent = locales[lang].title;
+      },
+    });
+  </script>
+</body>
+</html>

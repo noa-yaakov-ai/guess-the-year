@@ -1,0 +1,12 @@
+{
+  "name": "guess-the-year-starter",
+  "version": "0.4.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "validate": "node scripts/validate.mjs",
+    "sources": "node scripts/validate.mjs --write"
+  },
+  "license": "MIT"
+}

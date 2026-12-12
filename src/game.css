@@ -1,0 +1,367 @@
+/* Guess the year: one structure, five looks.
+   The game root carries data-theme="cartoon" | "win95" | "pixel" | "dos" | "robot".
+   Each theme is plain CSS you can edit or copy; no images or fonts load
+   from anywhere else. */
+
+.year-site, .year-site * { box-sizing: border-box; }
+.year-site { margin: 0; }
+
+.year-game {
+  --ink: #3a2e35;
+  --muted: #8a7580;
+  --accent: #ff6b6b;
+  --accent-ink: #ffffff;
+  --accent-2: #2bb3a3;
+  --panel: #fffdf9;
+  --line: #ead9dc;
+  --chosen: #ffe9e4;
+  --page: #fdf3ee;
+  --radius: 18px;
+  --font: ui-rounded, "SF Pro Rounded", "Segoe UI Rounded", system-ui, sans-serif;
+  color: var(--ink);
+  font: 16px/1.5 var(--font);
+}
+.year-game *, .year-game *::before, .year-game *::after { box-sizing: border-box; }
+.year-game button { font: inherit; }
+
+body.year-site { background: var(--page, #fdf3ee); }
+body.year-site .year-shell { max-width: 640px; margin: 0 auto; padding: clamp(24px, 7vh, 64px) 16px 40px; }
+.year-brand, .year-kicker { font-size: .75rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.year-brand { display: flex; gap: 9px; align-items: center; margin: 0 0 12px; color: var(--accent, #ff6b6b); }
+.year-mark { width: 19px; height: 13px; display: inline-block; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px); border-bottom: 2px solid currentColor; }
+body.year-site h1 { margin: 0; font: 700 clamp(2.3rem, 8vw, 4rem)/1.05 var(--font, ui-rounded, system-ui, sans-serif); letter-spacing: -.03em; color: var(--ink, #3a2e35); }
+.year-intro { margin: 12px 0 26px; color: var(--muted, #8a7580); }
+body.year-site[data-theme="cartoon"] { --page: #fdf3ee; --ink: #3a2e35; --muted: #8a7580; --accent: #ff6b6b; }
+body.year-site[data-theme="win95"] { --page: #008080; --ink: #000000; --muted: #303030; --accent: #000080; --font: Tahoma, "Segoe UI", sans-serif; }
+body.year-site[data-theme="pixel"] { --page: #141530; --ink: #f2e9ff; --muted: #b9a8d8; --accent: #ffd182; }
+body.year-site[data-theme="dos"] { --page: #000000; --ink: #33ff66; --muted: #1fb84d; --accent: #33ff66; --font: "Courier New", ui-monospace, monospace; }
+
+/* Shared structure ---------------------------------------------------- */
+.year-panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(15px, 4vw, 30px); position: relative; }
+.year-kicker { color: var(--accent); margin: 0 0 8px; }
+.year-kicker-gap { margin-top: 20px; }
+.year-panel h2 { font: 700 clamp(1.42rem, 4vw, 2.05rem)/1.25 var(--font); margin: 0 0 18px; letter-spacing: -.015em; overflow-wrap: anywhere; }
+
+.year-panel fieldset { margin: 0 0 16px; border: 0; padding: 0; min-inline-size: 0; }
+.year-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.year-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.year-swatch { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; font-size: .85rem; }
+.year-swatch[aria-pressed="true"] { border-color: var(--accent); background: var(--chosen); font-weight: 700; }
+.year-swatch-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); }
+.year-swatch[data-swatch="cartoon"] .year-swatch-dot { background: linear-gradient(135deg, #ff6b6b 50%, #2bb3a3 50%); }
+.year-swatch[data-swatch="win95"] .year-swatch-dot { background: linear-gradient(180deg, #ffffff 0 15%, #c0c0c0 15%); }
+.year-swatch[data-swatch="pixel"] .year-swatch-dot { background: linear-gradient(180deg, #1b1c42 55%, #d6747a 55% 75%, #2e4236 75%); border-radius: 3px; }
+.year-swatch[data-swatch="dos"] .year-swatch-dot { background: #000; border: 2px solid #33ff66; border-radius: 2px; }
+.year-swatch[data-swatch="robot"] .year-swatch-dot { background: linear-gradient(180deg, #cfe4f2 55%, #1f8ef1 55%); border-radius: 6px 6px 50% 50%; }
+
+.year-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 65px), 1fr)); gap: 8px; }
+.year-choice { position: relative; min-inline-size: 0; cursor: pointer; }
+.year-choice input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.year-choice > span { display: grid; justify-items: center; align-content: center; min-height: 64px; padding: 7px 4px; border: 2px solid var(--line); border-radius: 12px; color: var(--muted); line-height: 1.2; background: var(--panel); }
+.year-choice span span { font-size: .75rem; }
+.year-choice strong { margin-bottom: 3px; font-size: 1.2rem; color: var(--ink); }
+.year-choice input:checked + span { color: var(--accent); border-color: var(--accent); background: var(--chosen); font-weight: 700; }
+.year-choice input:checked + span strong { color: var(--accent); }
+
+.year-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; width: 100%; padding: 9px 16px; border: 2px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 700; cursor: pointer; margin-top: 14px; transition: transform .15s ease, box-shadow .15s ease; }
+.year-btn:hover { transform: translateY(-2px); }
+.year-btn-secondary { background: transparent; color: var(--accent); }
+.year-btn-secondary:hover { background: var(--chosen); }
+.year-choice input:focus-visible + span, .year-btn:focus-visible, .year-swatch:focus-visible, .year-input-block input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.year-hint { margin: 10px 0 0; color: var(--muted); font-size: .875rem; }
+.year-mix { margin: 14px 0 0; color: var(--muted); font-size: .8rem; letter-spacing: .04em; }
+.year-round-head { margin-bottom: 20px; }
+.year-round-meta { display: flex; justify-content: space-between; gap: 8px; font-size: .875rem; font-weight: 700; color: var(--muted); }
+.year-round-head progress { display: block; width: 100%; height: 8px; margin-top: 8px; border: 0; border-radius: 9px; background: var(--chosen); accent-color: var(--accent); overflow: hidden; }
+.year-round-head progress::-webkit-progress-bar { background: var(--chosen); }
+.year-round-head progress::-webkit-progress-value { background: var(--accent); }
+.year-round-head progress::-moz-progress-bar { background: var(--accent); }
+.year-input-block { display: grid; margin-bottom: 4px; }
+.year-input-block label { margin-bottom: 6px; font-weight: 700; }
+.year-input-block input { min-height: 50px; min-width: 0; padding: 8px 14px; border: 2px solid var(--muted); border-radius: 12px; background: var(--panel); color: var(--ink); font: inherit; font-size: 1.2rem; }
+.year-input-block input::placeholder { color: var(--muted); opacity: 1; }
+.year-input-block input[aria-invalid="true"] { border-color: #c0392b; }
+.year-error { color: var(--error-ink, #91271d); margin: 5px 0 0; font-weight: 600; }
+.year-error:empty { margin: 0; }
+.year-detail { margin: 16px 0 0; color: var(--ink); }
+.year-score { margin: 8px 0 0; font-weight: 800; font-size: 1.1rem; color: var(--accent); }
+.year-actions { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
+.year-review { margin: 22px 0 0; padding-inline-start: 24px; font-size: .875rem; }
+.year-review li { border-top: 1px solid var(--line); padding: 10px 0; }
+.year-review li > div { display: inline-grid; vertical-align: top; max-width: 100%; }
+.year-review li strong { overflow-wrap: anywhere; }
+.year-review li span { color: var(--muted); }
+.year-review .year-row-score { display: block; color: var(--accent); font-weight: 700; }
+.year-review li:last-child { padding-bottom: 0; }
+
+/* The reveal: marker run on the year line ------------------------------ */
+.year-timeline { margin: 26px 0 4px; }
+.year-track { position: relative; height: 10px; border-radius: 999px; background: var(--chosen); border: 1px solid var(--line); }
+.year-track-fill { position: absolute; inset: 0; border-radius: 999px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); opacity: .35; }
+.year-scale { display: flex; justify-content: space-between; margin-top: 6px; font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.year-runner { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--accent); border: 3px solid var(--panel); box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.year-runner-bubble { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); padding: 3px 9px; border-radius: 8px; background: var(--ink); color: var(--panel); font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.year-runner-bubble::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: var(--ink); }
+.year-guess-flag { position: absolute; top: -7px; width: 2px; height: 24px; margin-left: -1px; background: var(--muted); }
+.year-guess-flag::before { content: ""; position: absolute; top: 0; left: 2px; border: 5px solid transparent; border-left-color: var(--muted); }
+.year-runner.year-landed { animation: year-pop .5s ease; }
+.year-runner.year-landed .year-runner-bubble { background: var(--accent); }
+.year-runner.year-landed .year-runner-bubble::after { border-top-color: var(--accent); }
+.year-runner.year-perfect::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; border: 3px dashed var(--accent-2); animation: year-spin 3s linear 1; }
+.year-await { visibility: hidden; opacity: 0; transform: translateY(8px); }
+.year-panel .year-detail, .year-panel .year-score, .year-panel .year-hint, .year-panel .year-btn { transition: opacity .45s ease, transform .45s ease; }
+
+@keyframes year-pop { 0% { transform: scale(.6); } 55% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes year-spin { to { transform: rotate(360deg); } }
+@keyframes year-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes year-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .year-runner.year-landed, .year-runner.year-perfect::after { animation: none; }
+  .year-btn { transition: none; }
+  [data-theme="robot"] .year-runner,
+  [data-theme="robot"] .year-runner.year-landed,
+  [data-theme="robot"] .year-runner.year-landed::after,
+  [data-theme="robot"] .year-runner.year-perfect::after { animation: none; }
+}
+
+/* Cartoon: illustrated animation look ---------------------------------- */
+[data-theme="cartoon"] .year-panel { border: 3px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 rgba(58,46,53,.16); }
+[data-theme="cartoon"] .year-panel h2 { letter-spacing: -.02em; }
+[data-theme="cartoon"] .year-btn { border: 3px solid var(--ink); box-shadow: 4px 4px 0 rgba(58,46,53,.3); }
+[data-theme="cartoon"] .year-btn:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: 6px 6px 0 rgba(58,46,53,.3); }
+[data-theme="cartoon"] .year-choice > span { border-width: 3px; border-radius: 16px; }
+[data-theme="cartoon"] .year-choice input:checked + span { box-shadow: 4px 4px 0 rgba(58,46,53,.2); }
+[data-theme="cartoon"] .year-input-block input { border-width: 3px; border-radius: 16px; }
+[data-theme="cartoon"] .year-runner { animation: year-bob 1.2s ease-in-out 2; }
+[data-theme="cartoon"] .year-runner.year-landed { animation: year-pop .5s ease; }
+[data-theme="cartoon"] .year-swatch { border-width: 3px; }
+
+/* Retro desktop: vintage windowed interface ---------------------------- */
+[data-theme="win95"] { --ink: #000; --muted: #404040; --accent: #000080; --accent-ink: #fff; --accent-2: #1084d0; --panel: #c0c0c0; --line: #808080; --chosen: #d4d0c8; --radius: 0; --font: Tahoma, "Segoe UI", sans-serif; font-size: 15px; }
+[data-theme="win95"] .year-panel { border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #d4d0c8; padding-top: clamp(20px, 5vw, 38px); }
+[data-theme="win95"] .year-window-title { display: block; text-transform: uppercase; position: absolute; top: 3px; left: 3px; right: 3px; padding: 3px 6px; background: linear-gradient(90deg, #000080, #0c619c); color: #fff; font-weight: 700; font-size: .8rem; letter-spacing: .04em; }
+[data-theme="win95"] .year-panel h2 { font-size: 1.35rem; letter-spacing: 0; }
+[data-theme="win95"] .year-btn { border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; border-radius: 0; background: #c0c0c0; color: #000; box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #d4d0c8; font-weight: 700; }
+[data-theme="win95"] .year-btn:hover { transform: none; }
+[data-theme="win95"] .year-btn:active { border-color: #404040 #ffffff #ffffff #404040; box-shadow: inset 1px 1px 0 #808080; }
+[data-theme="win95"] .year-btn-secondary { background: #c0c0c0; color: #000; }
+[data-theme="win95"] .year-btn-secondary:hover { background: #d4d0c8; }
+[data-theme="win95"] .year-choice > span, [data-theme="win95"] .year-swatch, [data-theme="win95"] .year-input-block input { border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; border-radius: 0; background: #fff; box-shadow: none; }
+[data-theme="win95"] .year-swatch { background: #c0c0c0; border-color: #ffffff #404040 #404040 #ffffff; }
+[data-theme="win95"] .year-choice input:checked + span { border-color: #404040 #ffffff #ffffff #404040; background: #d4d0c8; color: #000080; }
+[data-theme="win95"] .year-track { border-radius: 0; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; background: #fff; }
+[data-theme="win95"] .year-track-fill { border-radius: 0; background: repeating-linear-gradient(90deg, #000080 0 10px, #1084d0 10px 20px); opacity: .5; }
+[data-theme="win95"] .year-runner { border-radius: 0; border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; background: #000080; box-shadow: none; }
+[data-theme="win95"] .year-runner-bubble, [data-theme="win95"] .year-runner-bubble::after { border-radius: 0; }
+[data-theme="win95"] .year-runner.year-perfect::after { border-radius: 0; }
+[data-theme="win95"] .year-round-head progress { border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; border-radius: 0; height: 14px; }
+
+/* Pixel world: chunky pixels, dusk light -------------------------------- */
+[data-theme="pixel"] { --ink: #f2e9ff; --muted: #b9a8d8; --accent: #ffd182; --accent-ink: #3a2b10; --accent-2: #7ee0c2; --panel: rgba(24, 22, 54, .92); --line: #3d3870; --chosen: #332e5e; --radius: 4px; --font: "Courier New", ui-monospace, monospace; }
+[data-theme="pixel"] .year-panel { border: 4px solid #14122e; box-shadow: inset 0 0 0 2px #4a4390, 0 6px 0 rgba(0,0,0,.45); background-image: linear-gradient(rgba(24,22,54,.88), rgba(24,22,54,.96)), var(--pixel-bg, none); background-size: cover, 480px 270px; image-rendering: pixelated; }
+[data-theme="pixel"] .year-panel h2 { text-shadow: 2px 2px 0 #14122e; letter-spacing: 0; }
+[data-theme="pixel"] .year-kicker { color: var(--accent); text-shadow: 1px 1px 0 #14122e; }
+[data-theme="pixel"] .year-btn { border: 4px solid #14122e; border-radius: 4px; box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.35), 0 4px 0 rgba(0,0,0,.4); text-transform: uppercase; letter-spacing: .05em; }
+[data-theme="pixel"] .year-btn:hover { transform: translateY(-2px); }
+[data-theme="pixel"] .year-btn-secondary { color: var(--accent); }
+[data-theme="pixel"] .year-choice > span, [data-theme="pixel"] .year-swatch, [data-theme="pixel"] .year-input-block input { border: 3px solid #14122e; border-radius: 4px; box-shadow: inset -2px -2px 0 rgba(0,0,0,.3), inset 2px 2px 0 rgba(255,255,255,.12); }
+[data-theme="pixel"] .year-track { border: 3px solid #14122e; border-radius: 2px; }
+[data-theme="pixel"] .year-track-fill { border-radius: 0; opacity: .5; }
+[data-theme="pixel"] .year-runner { border-radius: 2px; border: 3px solid #14122e; box-shadow: inset -2px -2px 0 rgba(0,0,0,.35), inset 2px 2px 0 rgba(255,255,255,.4); }
+[data-theme="pixel"] .year-runner-bubble { border-radius: 2px; border: 2px solid #14122e; }
+[data-theme="pixel"] .year-round-head progress { border: 3px solid #14122e; border-radius: 2px; height: 12px; }
+body.year-site[data-theme="pixel"] { background-image: var(--pixel-bg, none); background-size: 640px 360px; background-position: center top; image-rendering: pixelated; background-color: #141530; }
+
+/* DOS terminal ---------------------------------------------------------- */
+[data-theme="dos"] { --ink: #33ff66; --muted: #1fb84d; --accent: #33ff66; --accent-ink: #001508; --accent-2: #9dffb8; --panel: #000000; --line: #1fb84d; --chosen: #062b14; --radius: 0; --font: "Courier New", ui-monospace, monospace; text-transform: none; }
+[data-theme="dos"] .year-panel { border: 2px solid var(--line); box-shadow: 0 0 18px rgba(51,255,102,.18), inset 0 0 60px rgba(51,255,102,.06); }
+[data-theme="dos"] .year-panel::before { content: "C:\\GUESS-YR> RUN"; display: block; margin: -6px 0 14px; color: var(--muted); font-size: .8rem; letter-spacing: .06em; }
+[data-theme="dos"] .year-panel h2 { text-shadow: 0 0 8px rgba(51,255,102,.5); letter-spacing: 0; }
+[data-theme="dos"] .year-panel h2::after { content: "_";  }
+[data-theme="dos"] .year-btn { border: 2px solid var(--accent); border-radius: 0; text-transform: uppercase; letter-spacing: .08em; }
+[data-theme="dos"] .year-btn:hover { transform: none; box-shadow: 0 0 12px rgba(51,255,102,.5); }
+[data-theme="dos"] .year-btn-secondary { color: var(--accent); }
+[data-theme="dos"] .year-choice > span, [data-theme="dos"] .year-swatch, [data-theme="dos"] .year-input-block input { border: 2px solid var(--line); border-radius: 0; background: #000; }
+[data-theme="dos"] .year-choice input:checked + span { box-shadow: 0 0 10px rgba(51,255,102,.4); }
+[data-theme="dos"] .year-track { border: 2px solid var(--line); border-radius: 0; background: #000; }
+[data-theme="dos"] .year-track-fill { border-radius: 0; background: repeating-linear-gradient(90deg, #33ff66 0 6px, transparent 6px 10px); opacity: .45; }
+[data-theme="dos"] .year-runner { border-radius: 0; border: 2px solid #000; box-shadow: 0 0 10px rgba(51,255,102,.7); }
+[data-theme="dos"] .year-runner-bubble { border-radius: 0; border: 1px solid var(--line); background: #000; color: var(--accent); }
+[data-theme="dos"] .year-runner-bubble::after { border-top-color: var(--line); }
+[data-theme="dos"] .year-round-head progress { border: 2px solid var(--line); border-radius: 0; height: 12px; }
+
+/* DOS answer feedback: keyboard characters only, pre-emoji style -------- */
+.year-feedback { display: none; }
+[data-theme="dos"] .year-feedback { display: block; min-height: 2rem; margin: 14px 0 0; font-size: 1.5rem; font-weight: 700; letter-spacing: .25em; text-shadow: 0 0 8px rgba(51,255,102,.5); }
+[data-theme="dos"] .year-feedback span { display: inline-block; margin-right: .25em; }
+[data-theme="dos"] .year-feedback-hit span { animation: year-dance .7s ease-in-out 3 alternate; }
+[data-theme="dos"] .year-feedback-miss { animation: year-slide .8s ease-out; }
+@keyframes year-dance { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-9px) rotate(8deg); } }
+@keyframes year-slide { from { transform: translateX(-40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="dos"] .year-feedback-hit span, [data-theme="dos"] .year-feedback-miss { animation: none; }
+}
+[data-theme="win95"] .year-panel { padding-top: 48px; }
+
+/* Day/Night toggle ------------------------------------------------------ */
+.year-moderow { display: flex; justify-content: flex-end; gap: 6px; margin: -4px 0 10px; }
+.year-mode-btn { min-height: 34px; padding: 4px 13px; border: 2px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font-size: .8rem; font-weight: 600; cursor: pointer; }
+.year-mode-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--chosen); }
+.year-mode-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.year-round-controls { align-items: center; flex-wrap: wrap; }
+.year-round-controls .year-exit { min-width: 44px; min-height: 44px; margin-inline-end: auto; font-weight: 700; }
+[data-theme="win95"] .year-mode-btn, [data-theme="dos"] .year-mode-btn { border-radius: 0; }
+[data-theme="pixel"] .year-mode-btn { border-radius: 4px; }
+[data-theme="win95"] .year-mode-btn { border-color: #ffffff #404040 #404040 #ffffff; background: #c0c0c0; color: #000; }
+[data-theme="win95"] .year-mode-btn[aria-pressed="true"] { border-color: #404040 #ffffff #ffffff #404040; background: #d4d0c8; color: #000080; }
+
+/* Night variants -------------------------------------------------------- */
+[data-theme="cartoon"][data-mode="night"] { --ink: #f6ebf0; --muted: #c0aab6; --panel: #2b2230; --line: #54404e; --chosen: #3d2a36; --accent: #ff8484; --accent-ink: #2b1620; --accent-2: #63d8c6; }
+[data-theme="cartoon"][data-mode="night"] .year-panel { box-shadow: 8px 8px 0 rgba(0,0,0,.45); }
+[data-theme="cartoon"][data-mode="night"] .year-btn { box-shadow: 4px 4px 0 rgba(0,0,0,.5); }
+[data-theme="cartoon"][data-mode="night"] .year-btn:hover { box-shadow: 6px 6px 0 rgba(0,0,0,.5); }
+[data-theme="cartoon"][data-mode="night"] .year-choice input:checked + span { box-shadow: 4px 4px 0 rgba(0,0,0,.4); }
+
+[data-theme="win95"][data-mode="night"] { --ink: #f2f2f2; --muted: #d0d0d0; --accent: #9fc2ff; --accent-ink: #101828; --panel: #454545; --line: #1c1c1c; --chosen: #565656; }
+[data-theme="win95"][data-mode="night"] .year-panel { border-color: #a8a8a8 #161616 #161616 #a8a8a8; box-shadow: inset -1px -1px 0 #222, inset 1px 1px 0 #666; }
+[data-theme="win95"][data-mode="night"] .year-window-title { background: linear-gradient(90deg, #0a1a4a, #1a4a80); }
+[data-theme="win95"][data-mode="night"] .year-btn, [data-theme="win95"][data-mode="night"] .year-mode-btn { background: #585858; color: #fff; border-color: #a8a8a8 #161616 #161616 #a8a8a8; box-shadow: inset -1px -1px 0 #222, inset 1px 1px 0 #777; }
+[data-theme="win95"][data-mode="night"] .year-btn-secondary:hover { background: #666; }
+[data-theme="win95"][data-mode="night"] .year-mode-btn[aria-pressed="true"] { background: #595959; color: #cfe0ff; border-color: #161616 #a8a8a8 #a8a8a8 #161616; }
+[data-theme="win95"][data-mode="night"] .year-choice > span, [data-theme="win95"][data-mode="night"] .year-swatch, [data-theme="win95"][data-mode="night"] .year-input-block input { background: #525252; color: var(--ink); border-color: #161616 #a8a8a8 #a8a8a8 #161616; }
+[data-theme="win95"][data-mode="night"] .year-choice input:checked + span { background: #5a5a72; color: #cfe0ff; }
+[data-theme="win95"][data-mode="night"] .year-track { background: #2c2c2c; border-color: #161616 #a8a8a8 #a8a8a8 #161616; }
+
+/* Pixel: the baked scene is dusk, so night keeps it and day brightens it */
+[data-theme="pixel"][data-mode="day"] { --ink: #2c2447; --muted: #5c5085; --accent: #b8722a; --accent-ink: #fff8ee; --panel: rgba(243,236,255,.94); --line: #8a7cb8; --chosen: #e6d9fa; }
+[data-theme="pixel"][data-mode="day"] .year-panel { background-image: linear-gradient(rgba(246,240,255,.84), rgba(246,240,255,.92)), var(--pixel-bg, none); box-shadow: inset 0 0 0 2px #b9a8e8, 0 6px 0 rgba(60,50,110,.35); }
+[data-theme="pixel"][data-mode="day"] .year-panel h2, [data-theme="pixel"][data-mode="day"] .year-kicker { text-shadow: 2px 2px 0 rgba(255,255,255,.65); }
+[data-theme="pixel"][data-mode="day"] .year-swatch, [data-theme="pixel"][data-mode="day"] .year-mode-btn { background: rgba(255,255,255,.5); }
+
+/* DOS: black screen in both modes; amber by day, green by night -------- */
+[data-theme="dos"][data-mode="day"] { --ink: #ffb000; --muted: #d89400; --accent: #ffb000; --accent-ink: #1a0f00; --accent-2: #ffd27d; --line: #d89400; --chosen: #2b1d00; }
+[data-theme="dos"][data-mode="day"] .year-panel { box-shadow: 0 0 18px rgba(255,176,0,.18), inset 0 0 60px rgba(255,176,0,.06); }
+[data-theme="dos"][data-mode="day"] .year-panel h2 { text-shadow: 0 0 8px rgba(255,176,0,.5); }
+[data-theme="dos"][data-mode="day"] .year-btn:hover { box-shadow: 0 0 12px rgba(255,176,0,.5); }
+[data-theme="dos"][data-mode="day"] .year-choice input:checked + span { box-shadow: 0 0 10px rgba(255,176,0,.4); }
+[data-theme="dos"][data-mode="day"] .year-runner { box-shadow: 0 0 10px rgba(255,176,0,.7); }
+[data-theme="dos"][data-mode="day"] .year-track-fill { background: repeating-linear-gradient(90deg, #ffb000 0 6px, transparent 6px 10px); }
+[data-theme="dos"][data-mode="day"] .year-feedback { text-shadow: 0 0 8px rgba(255,176,0,.5); }
+
+body.year-site[data-theme="cartoon"][data-mode="night"] { --page: #1d1620; --ink: #f6ebf0; --muted: #c0aab6; --accent: #ff8484; }
+body.year-site[data-theme="win95"][data-mode="night"] { --page: #003a3a; --ink: #f2f2f2; --muted: #d0d0d0; --accent: #9fc2ff; }
+body.year-site[data-theme="pixel"][data-mode="day"] { --page: #cfc4f0; --ink: #2c2447; --muted: #5c5085; --accent: #b8722a; }
+body.year-site[data-theme="pixel"][data-mode="day"] { background-image: linear-gradient(rgba(220,210,250,.72), rgba(220,210,250,.72)), var(--pixel-bg, none); }
+
+/* Robot buddy: a friendly broad-audience look. The little robot glides
+   along the timeline as the marker and cheers when it lands. ------------ */
+body.year-site[data-theme="robot"] { --page: #e8f4fb; --ink: #16324a; --muted: #5b7a94; --accent: #1f8ef1; }
+[data-theme="robot"] { --ink: #16324a; --muted: #5b7a94; --accent: #1f8ef1; --accent-ink: #ffffff; --accent-2: #34c9a3; --panel: #ffffff; --line: #c4dcee; --chosen: #dcecfa; --radius: 22px; --font: ui-rounded, "SF Pro Rounded", "Segoe UI Rounded", system-ui, sans-serif; }
+[data-theme="robot"] .year-panel { border: 2px solid var(--line); box-shadow: 0 10px 30px rgba(31,142,241,.14); background-image: radial-gradient(rgba(31,142,241,.10) 1.6px, transparent 1.7px); background-size: 22px 22px; }
+[data-theme="robot"] .year-btn { border-radius: 14px; box-shadow: 0 4px 0 rgba(22,50,74,.18); }
+[data-theme="robot"] .year-btn:hover { box-shadow: 0 6px 0 rgba(22,50,74,.18); }
+[data-theme="robot"] .year-track { height: 8px; border: 2px solid var(--line); }
+
+/* The robot itself: body, wheels and chest light on the element,
+   head with eyes as ::before, antenna as ::after. */
+[data-theme="robot"] .year-runner {
+  width: 34px; height: 34px; margin: -26px 0 0 -17px; border: none; border-radius: 9px;
+  background:
+    radial-gradient(circle at 9px 29.5px, #16324a 4.5px, transparent 5.2px),
+    radial-gradient(circle at 25px 29.5px, #16324a 4.5px, transparent 5.2px),
+    radial-gradient(circle at 17px 19px, var(--accent) 2.5px, transparent 3.1px),
+    linear-gradient(180deg, #e8f3fb 0%, #b7d5ea 100%);
+  box-shadow: 0 4px 10px rgba(10,40,60,.35);
+  animation: year-robot-glide .7s ease-in-out 2;
+}
+[data-theme="robot"] .year-runner::before {
+  content: ""; position: absolute; left: 5px; top: -13px; width: 24px; height: 17px;
+  border-radius: 8px 8px 6px 6px;
+  background:
+    radial-gradient(circle at 7px 8px, #16324a 2.4px, transparent 2.9px),
+    radial-gradient(circle at 17px 8px, #16324a 2.4px, transparent 2.9px),
+    linear-gradient(180deg, #f2f9fd, #c8deee);
+  box-shadow: 0 2px 4px rgba(10,40,60,.25);
+}
+[data-theme="robot"] .year-runner::after {
+  content: ""; position: absolute; left: 50%; top: -20px; width: 8px; height: 9px; margin-left: -4px;
+  background:
+    radial-gradient(circle at 50% 2.6px, var(--accent) 2.6px, transparent 3.1px),
+    linear-gradient(90deg, transparent 3px, #5b7a94 3px, #5b7a94 5px, transparent 5px);
+  background-size: 100% 6px, 100% 100%; background-position: top left, top left; background-repeat: no-repeat;
+}
+[data-theme="robot"] .year-runner-bubble { bottom: 44px; }
+[data-theme="robot"] .year-timeline { margin: 74px 0 4px; }
+[data-theme="robot"] .year-runner.year-landed { animation: year-robot-cheer .55s ease 2; }
+[data-theme="robot"] .year-runner.year-landed::after { animation: year-robot-beacon 1s ease-in-out 3; }
+[data-theme="robot"] .year-runner.year-perfect::after {
+  inset: auto; left: 50%; top: -20px; width: 8px; height: 9px; margin-left: -4px; border: 0; border-radius: 0;
+  animation: year-robot-beacon .6s ease-in-out 4;
+}
+@keyframes year-robot-glide { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes year-robot-cheer { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-8px) scale(1.06); } 70% { transform: translateY(0) scale(.97); } }
+@keyframes year-robot-beacon { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* Robot night: deep navy panel, glowing blue accents, robot stays light */
+body.year-site[data-theme="robot"][data-mode="night"] { --page: #0d1b2a; --ink: #e3f0fa; --muted: #8fb0c8; --accent: #5fc3ff; }
+[data-theme="robot"][data-mode="night"] { --ink: #e3f0fa; --muted: #8fb0c8; --accent: #5fc3ff; --accent-ink: #082032; --accent-2: #4fe0b8; --panel: #152a3f; --line: #2a4a66; --chosen: #1e3a52; }
+[data-theme="robot"][data-mode="night"] .year-panel { background-image: radial-gradient(rgba(95,195,255,.12) 1.6px, transparent 1.7px); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+
+/* Localized controls, readable text colors and visible keyboard focus. */
+.year-window-title { display: none; }
+.year-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 10px; margin-block-end: 14px; }
+.year-setting { display: grid; gap: 4px; min-inline-size: 0; color: var(--ink); font-size: .875rem; font-weight: 700; }
+.year-setting select { width: 100%; min-inline-size: 0; min-height: 44px; padding: 4px 8px; border: 2px solid var(--muted); border-radius: min(10px, var(--radius)); background: var(--setting-surface, var(--panel)); color: var(--ink); font: inherit; }
+.year-setting select:focus-visible, .year-panel h2:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.year-mode-btn, .year-swatch { min-height: 44px; }
+.year-moderow { flex-wrap: wrap; }
+.year-kicker, .year-score, .year-review .year-row-score, .year-btn-secondary,
+.year-choice input:checked + span, .year-choice input:checked + span strong,
+.year-mode-btn[aria-pressed="true"] { color: var(--accent-text, var(--accent)); }
+.year-mode-btn:not([aria-pressed="true"]), .year-swatch:not([aria-pressed="true"]), .year-choice input:not(:checked) + span { border-color: var(--control-line, var(--muted)); }
+.year-mode-btn[aria-pressed="true"], .year-swatch[aria-pressed="true"], .year-choice input:checked + span { border-color: var(--accent-text, var(--accent)); }
+.year-runner.year-landed .year-runner-bubble { color: var(--accent-ink); }
+[data-theme="cartoon"] .year-panel .year-btn:not(.year-btn-secondary) { color: var(--accent-ink); }
+[data-theme="cartoon"][data-mode="day"] { --muted: #6e5965; --accent-text: #a43540; --accent-ink: #321e25; }
+[data-theme="robot"][data-mode="day"] { --muted: #435f76; --accent-text: #175786; --accent-ink: #0b1d2c; }
+[data-theme="pixel"][data-mode="day"] { --accent-text: #764408; --accent-ink: #171019; --setting-surface: #f4efff; }
+[data-theme="pixel"][data-mode="night"] { --setting-surface: #211d3d; }
+[data-mode="night"], [data-theme="dos"] { --error-ink: #ffc6bd; }
+.year-site[data-theme="cartoon"][data-mode="day"] { --muted: #6e5965; --accent: #a43540; }
+.year-site[data-theme="win95"][data-mode="day"] { --page: #006868; --ink: #fff; --muted: #fff; --accent: #fff; }
+body.year-site[data-theme="pixel"][data-mode="day"] { --accent: #603600; --muted: #4c406d; }
+.year-site[data-theme="robot"][data-mode="day"] { --muted: #435f76; --accent: #175786; }
+.year-game[dir="rtl"] .year-kicker, .year-game[dir="rtl"] .year-panel h2, .year-game[dir="rtl"] .year-mix { letter-spacing: normal; }
+.year-game[dir="rtl"] #year-guess { text-align: right; }
+.year-game[dir="rtl"][data-theme="dos"] .year-panel::before { direction: ltr; text-align: right; }
+.year-game[data-motion="off"] *, .year-game[data-motion="off"] *::before, .year-game[data-motion="off"] *::after { animation: none !important; transition: none !important; }
+.year-game[data-motion="off"] .year-btn:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .year-game *, .year-game *::before, .year-game *::after { animation: none !important; transition: none !important; }
+  .year-game .year-btn:hover { transform: none; }
+}
+/* Keep the surrounding standalone copy in the same type family as the game. */
+body.year-site { font: 16px/1.5 var(--font, system-ui, sans-serif); }
+
+/* Put pixel-world header copy on a solid surface; the scene remains behind it. */
+.year-site[data-theme="pixel"] .year-brand,
+.year-site[data-theme="pixel"] #year-title,
+.year-site[data-theme="pixel"] .year-intro { background: var(--page); }
+
+.year-share { border-block-start: 1px solid var(--ink); margin-block-start: 16px; padding-block-start: 12px; }
+.year-share .year-actions { margin-block-start: 10px; }
+.year-share button { min-block-size: 44px; }
+.year-share-manual textarea { box-sizing: border-box; width: 100%; margin-block-start: 8px; padding: 8px; font: inherit; resize: vertical; color: var(--ink); background: var(--panel, #fff); }
+.year-share-manual textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* Keep the reveal's action target in place as the answer and notes appear. */
+.year-reveal-title { display: grid; }
+.year-reveal-title > h2 { grid-area: 1 / 1; }
+.year-reveal-title > .year-reveal-sizer { visibility: hidden; pointer-events: none; }
+.year-game .year-panel .year-reveal-next { touch-action: manipulation; transition: none; }
+.year-game .year-panel .year-reveal-next:hover,
+.year-game .year-panel .year-reveal-next:active { transform: none; }
+.year-reveal-detail { overflow-anchor: none; margin-block-start: 12px; }
