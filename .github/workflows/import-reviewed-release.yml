@@ -17,7 +17,8 @@ jobs:
           unzip -q "$archive" -d "$dir"
           (cd "$dir/guess-the-year" && npm run validate && npm test)
           cp -a "$dir/guess-the-year/." .
-          git rm -- "$archive" .github/workflows/import-reviewed-release.yml
+          git rm -- "$archive"
+          rm -- .github/workflows/check.yml
           git add --all
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish Guess the Year v0.4.2'
           git push origin HEAD:main
